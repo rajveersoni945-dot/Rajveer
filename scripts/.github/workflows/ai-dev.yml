@@ -1,0 +1,35 @@
+name: AI Dev Automation
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-ai:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: "18"
+
+      - name: Install dependencies
+        run: npm install openai
+
+      - name: Run AI Script
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node scripts/run-ai.js
+
+      - name: Commit Changes
+        run: |
+          git config --global user.name "AI Bot"
+          git config --global user.email "bot@rankerflow.com"
+          git add .
+          git commit -m "AI Update"
+          git push
